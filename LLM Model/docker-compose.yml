@@ -1,0 +1,28 @@
+services:
+  schema-service:
+    build: ./schema-server         
+    ports:
+      - "5001:5001"                
+    volumes:
+      - ./data/schemas:/data/schemas
+    command: ["python", "app.py", "--schema-dir", "/data/schemas", "--listen", "0.0.0.0:5001"]
+    restart: always
+
+  values-service:
+    build: ./values-server
+    ports:
+      - "5002:5002"
+    volumes:
+      - ./data/values:/data/values
+    command: ["python", "app.py", "--schema-dir", "/data/values", "--listen", "0.0.0.0:5002"]
+    restart: always
+
+  bot-service:
+    build: ./bot-server
+    ports:
+      - "5003:5003"
+    depends_on:
+      - schema-service
+      - values-service
+    command: ["python", "app.py", "--listen", "0.0.0.0:5003"]
+    restart: always
